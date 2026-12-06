@@ -46,3 +46,41 @@ export const RECOVERY_STEPS = [
 export function whatsappShare(text) {
   return `https://wa.me/?text=${encodeURIComponent(String(text).slice(0, 1500))}`;
 }
+
+/** "What did you already do?" Each answer lists only the steps that matter for it, most urgent first. */
+export const TRIAGE = [
+  { id: 'paid', label: 'I sent money', steps: [
+    'Call 1930 now with the amount, time and UTR. Speed decides whether the money can be held.',
+    'Call your bank on the number printed on your card. Ask to freeze the transaction and block UPI and net banking.',
+    'File on cybercrime.gov.in and keep the acknowledgement number.',
+    'Stop replying. Do not pay any release or refund fee.',
+  ], links: ['call', 'ncrp'] },
+  { id: 'otp', label: 'I shared an OTP, PIN or CVV', steps: [
+    'Call your bank on the number on your card. Block the card or UPI now, before money moves.',
+    'Check your SMS and app for debits you did not make. Note times and amounts.',
+    'Call 1930 if any money has already left.',
+    'Change the PINs and passwords for your bank and email.',
+  ], links: ['call'] },
+  { id: 'app', label: 'I installed an app or shared my screen', steps: [
+    'Turn on airplane mode, then uninstall the app they asked for.',
+    'Open your bank app from the store and check balances and recent debits. Call the bank to block access if anything looks wrong.',
+    'Change your banking, UPI and email passwords from a different, clean device.',
+    'Report on cybercrime.gov.in and Sanchar Saathi.',
+  ], links: ['ncrp', 'sanchar'] },
+  { id: 'link', label: 'I clicked a link or typed card details', steps: [
+    'If you entered card or bank details, call your bank now and block the card.',
+    'Change any password you typed on that page, and anywhere you reuse it.',
+    'Do not click again or enter an OTP. Close the page.',
+    'Report the link on cybercrime.gov.in.',
+  ], links: ['ncrp'] },
+  { id: 'id', label: 'I shared Aadhaar, PAN or ID photos', steps: [
+    'Lock your Aadhaar biometrics on the official UIDAI site or app.',
+    'Watch for new SIMs, loans or accounts in your name, and tell your bank.',
+    'Report on cybercrime.gov.in so there is a record if the ID is misused.',
+  ], links: ['ncrp'] },
+  { id: 'nothing', label: 'I only got the message', steps: [
+    'Do not reply, click or call back. Block the sender.',
+    'Report the number or message on Sanchar Saathi so it can be blocked.',
+    'Warn the family: the same message usually goes to many people.',
+  ], links: ['sanchar'] },
+];

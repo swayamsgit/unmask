@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHANNELS, routesFor, RECOVERY_STEPS, whatsappShare } from '../src/resources.js';
+import { CHANNELS, routesFor, RECOVERY_STEPS, TRIAGE, whatsappShare } from '../src/resources.js';
 import { analyze } from '../src/analyze.js';
 
 const ALLOWED = ['cybercrime.gov.in', 'sancharsaathi.gov.in', 'www.npci.org.in', 'cms.rbi.org.in', 'sachet.rbi.org.in', 'scores.sebi.gov.in'];
@@ -34,4 +34,9 @@ test('whatsapp share link is encoded and capped', () => {
   const u = whatsappShare('a b&c'.repeat(1000));
   assert.ok(u.startsWith('https://wa.me/?text='));
   assert.ok(decodeURIComponent(u.slice(20)).length <= 1500);
+});
+
+test('triage answers only point at known channels', () => {
+  assert.ok(TRIAGE.length >= 5);
+  for (const t of TRIAGE) { assert.ok(t.steps.length >= 3); for (const k of t.links) assert.ok(k === 'call' || CHANNELS[k], k); }
 });

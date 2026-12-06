@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+const B='http://localhost:8769/'; const S='/downloads/autopsy/shots/'; const w=ms=>new Promise(r=>setTimeout(r,ms));
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const pg=await b.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(String(e)));
+await pg.setViewport({width:1440,height:900}); await pg.goto(B,{waitUntil:'networkidle0'}); await w(600);
+await pg.screenshot({path:S+'v5-home.png'});
+await pg.evaluate(()=>document.querySelector('details.samplefold').open=true);
+await pg.click('#samples .chip'); await pg.waitForSelector('.verdict'); await w(2200); await pg.evaluate(()=>window.scrollTo(0,0)); await w(300);
+await pg.screenshot({path:S+'v5-result.png'}); await pg.evaluate(()=>window.scrollTo(0,820)); await w(300); await pg.screenshot({path:S+'v5-result2.png'});
+await pg.click('#tab-help'); await w(300); await pg.$$eval('#help-out .chip',c=>c[1].click()); await w(300); await pg.screenshot({path:S+'v5-help.png'});
+await pg.click('#tab-tools'); await pg.type('#phone-in','+92 300 1234567'); await pg.click('#phone-run'); await pg.type('#link-in','sbi-kyc-update.top/login'); await pg.click('#link-run'); await w(500); await pg.screenshot({path:S+'v5-tools.png'});
+const t=await pg.$eval('#phone-out',e=>e.innerText); console.log(t.slice(0,80), 'errs',errs);
+const m=await b.newPage(); await m.setViewport({width:390,height:844,isMobile:true,deviceScaleFactor:2}); await m.goto(B,{waitUntil:'networkidle0'}); await w(600); await m.screenshot({path:S+'v5-mobile.png'});
+await b.close();

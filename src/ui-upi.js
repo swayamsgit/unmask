@@ -1,3 +1,4 @@
+import { emitState } from './mascot.js';
 import { h, $, clear, copyText } from './dom.js';
 import { decodeUpi } from './upi.js';
 import { UPI_SAMPLES } from './samples.js';
@@ -39,6 +40,7 @@ function render(r, out) {
     r.contextAnalysis && r.contextAnalysis.score >= 30 ? h('section', { class: 'card' },
       h('h2', {}, 'the message you were sent'),
       h('p', {}, `Looks like: ${r.contextAnalysis.family ? r.contextAnalysis.family.name : 'a pressure message'} (risk ${r.contextAnalysis.score}/100).`)) : null);
+  emitState(r.verdict === 'stop' ? 'scam' : r.verdict === 'careful' ? 'suspicious' : 'safe');
   out.querySelector('.verdict').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 

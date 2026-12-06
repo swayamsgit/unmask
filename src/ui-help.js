@@ -1,5 +1,5 @@
 import { h, clear } from './dom.js';
-import { HELPLINE, CHANNELS, RECOVERY_STEPS } from './resources.js';
+import { HELPLINE, CHANNELS, RECOVERY_STEPS, TRIAGE } from './resources.js';
 import { FAMILIES } from './lexicon.js';
 
 const ext = (href, label, cls = 'btn') => h('a', { class: cls, href, target: '_blank', rel: 'noopener noreferrer' }, label, ' \u2197');
@@ -16,15 +16,28 @@ export function initHelp() {
     meter.firstChild.style.width = `${(done / total) * 100}%`;
   };
 
+  const triOut = h('div', { class: 'triout', 'aria-live': 'polite' });
+  const triBtns = TRIAGE.map((t) => {
+    const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': 'false' }, t.label);
+    b.addEventListener('click', () => {
+      triBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      clear(triOut);
+      triOut.append(h('ol', { class: 'rules' }, t.steps.map((x) => h('li', {}, x))),
+        h('div', { class: 'row' }, t.links.map((k) => k === 'call' ? h('a', { class: 'btn primary', href: HELPLINE.tel }, 'call 1930') : ext(CHANNELS[k].url, CHANNELS[k].name, 'btn'))));
+    });
+    return b;
+  });
+  const triage = h('section', { class: 'card', 'aria-label': 'What happened' }, h('h2', {}, 'what did you already do?'), h('div', { class: 'samples' }, triBtns), triOut);
+
   const sos = h('section', { class: 'card sos', 'aria-label': 'Emergency' },
     h('h2', {}, 'money already gone?'),
-    h('p', { class: 'lead' }, 'Speed matters most in the first hour. Do these in order.'),
+    
     h('div', { class: 'row' },
       h('a', { class: 'btn primary big', href: HELPLINE.tel }, 'call 1930 now'),
       ext(CHANNELS.ncrp.url, 'cybercrime.gov.in', 'btn big')),
-    h('p', { class: 'dim small-note' }, HELPLINE.note));
+    h('p', { class: 'dim small-note' }, 'Call within the first hour.'));
 
-  const steps = h('section', { class: 'card', 'aria-label': 'Recovery checklist' }, h('h2', {}, 'recovery checklist'), meter, progress);
+  const steps = h('details', { class: 'fold', 'aria-label': 'Recovery checklist' }, h('summary', {}, 'full recovery checklist'), meter, progress);
   RECOVERY_STEPS.forEach((g) => {
     const list = h('ul', { class: 'steps' });
     g.items.forEach((it) => {
@@ -39,20 +52,20 @@ export function initHelp() {
   });
   update();
 
-  const channels = h('section', { class: 'card', 'aria-label': 'Where to report' }, h('h2', {}, 'where to report'),
+  const channels = h('details', { class: 'fold', 'aria-label': 'Where to report' }, h('summary', {}, 'where to report'),
     h('div', { class: 'chgrid' }, Object.values(CHANNELS).map((c) =>
-      h('div', { class: 'ch' }, h('b', {}, c.name), h('p', { class: 'dim' }, c.why), ext(c.url, 'open site', 'btn small')))));
+      h('div', { class: 'ch' }, h('b', {}, c.name), h('p', { class: 'dim' }, c.why.split('. ')[0].replace(/\.$/, '') + '.'), ext(c.url, 'open site', 'btn small')))));
 
-  const rules = h('section', { class: 'card', 'aria-label': 'Rules' }, h('h2', {}, 'five rules that stop most scams'),
+  const rules = h('details', { class: 'fold', 'aria-label': 'Rules' }, h('summary', {}, 'five rules that stop most scams'), h('div', { class: 'foldbody' },
     h('ol', { class: 'rules' }, [
       'Nobody real asks for your OTP, PIN or CVV. Not the bank, not police, not a courier.',
       'You never need a PIN to receive money. A PIN request means money is going out.',
       'No agency arrests anyone on a video call. Hang up and call 112 or your local police.',
       'Urgency is the tool. Real problems survive a ten-minute pause and a call to the number on your card.',
       'Never install an app or share your screen because a caller asked you to.',
-    ].map((t) => h('li', {}, t))));
+    ].map((t) => h('li', {}, t)))));
 
-  root.append(sos, steps, channels, rules);
+  root.append(sos, triage, steps, channels, rules);
   return {};
 }
 

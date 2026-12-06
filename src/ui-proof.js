@@ -38,25 +38,21 @@ export function initProof() {
       const ms = Math.round(performance.now() - t0);
       clear(out);
       out.append(
-        h('section', { class: 'card' },
-          h('h2', {}, 'live run'),
-          h('p', {}, `Just ran ${r.dev.n + r.holdout.n + r.upi.n} labelled cases in ${ms} ms, in your browser. Nothing was sent anywhere.`),
-          h('p', { class: 'dim' }, `The engine has ${TACTICS.length} scam tactics across 5 stages, recognises ${Object.keys(FAMILIES).length - 1} scam families, and the UPI decoder has 12 rule checks. It is rule-based on purpose: every verdict can be explained, and it works offline.`)),
-        setCard('holdout set: the honest score', 'Written after the rules were set and never used to tune them. This is the number to trust.', r.holdout),
-        setCard('dev set: used while building', 'The rules were tuned until this set was clean, so a high score here proves little. It is shown for completeness.', r.dev),
+        h('p', { class: 'scanned' }, `ran ${r.dev.n + r.holdout.n + r.upi.n} labelled cases in ${ms} ms, in your browser \u00b7 ${TACTICS.length} tactics \u00b7 ${Object.keys(FAMILIES).length - 1} scam types`),
+        setCard('holdout set: the honest score', 'Never used to tune the rules. Trust this one.', r.holdout),
+        h('details', { class: 'fold' }, h('summary', {}, 'dev set (used while building)'), h('div', { class: 'foldbody' }, setCard('dev set', 'Rules were tuned on this set, so it proves little.', r.dev))),
         h('section', { class: 'card' },
           h('h2', {}, 'UPI trap decoder'),
           h('div', { class: 'stats' },
             h('div', { class: 'stat' }, h('div', { class: 'v' }, `${r.upi.ok}/${r.upi.n}`), h('div', { class: 'k' }, 'verdicts match')),
             h('div', { class: 'stat' }, h('div', { class: 'v' }, pct(r.upi.accuracy)), h('div', { class: 'k' }, 'accuracy'))),
-          h('p', { class: 'dim' }, 'Cases: fake refunds, auto-debit mandates, "approve to receive" tricks, name and ID mismatches, normal shop and person-to-person payments.')),
-        h('section', { class: 'card' },
-          h('h2', {}, 'limits, said plainly'),
+          h('p', { class: 'dim' }, 'Fake refunds, auto-debit, "approve to receive", name mismatches, normal payments.')),
+        h('details', { class: 'fold' }, h('summary', {}, 'limits, said plainly'), h('div', { class: 'foldbody' },
           h('ul', { class: 'flags' },
             h('li', {}, h('b', {}, 'Small, hand-written sets.'), h('span', {}, `${DEV.length + HOLDOUT.length} messages and ${UPI_CASES.length} UPI cases, written from public RBI and police advisories. Real scams will vary more than these do, so treat the scores as a sanity check, not a guarantee.`)),
             h('li', {}, h('b', {}, 'Advisories can look like scams.'), h('span', {}, 'A genuine awareness message that quotes scam wording ("scammers say you are under digital arrest") can trigger an alert. The holdout set includes one such case and Unmask gets it wrong.')),
             h('li', {}, h('b', {}, 'It cannot see the phone call.'), h('span', {}, 'It reads the words you give it. A live voice scam only shows up if you type what was said.')),
-            h('li', {}, h('b', {}, 'The link and UPI checks are heuristics.'), h('span', {}, 'A brand-new genuine business can look unfamiliar, and a clever scam on a clean-looking domain can slip through. Always confirm the payee name in your own UPI app.')))));
+            h('li', {}, h('b', {}, 'The link and UPI checks are heuristics.'), h('span', {}, 'A brand-new genuine business can look unfamiliar, and a clever scam on a clean-looking domain can slip through. Always confirm the payee name in your own UPI app.'))))));
     },
   };
 }

@@ -4,6 +4,10 @@ import { STAGES } from './lexicon.js';
 import { buildComplaint, buildCallScript, buildBankLetter, buildChecklist, buildFamilyWarning } from './templates.js';
 import { SAMPLES } from './samples.js';
 import { routesFor, HELPLINE, whatsappShare } from './resources.js';
+import { resultCard } from './share.js';
+import { emitState } from './mascot.js';
+import { countUp } from './fx.js';
+import { historyEnabled, setHistoryEnabled, loadHistory, addHistory, clearHistory } from './history.js';
 
 const STAGE_ORDER = ['hook', 'trust', 'pressure', 'isolation', 'ask'];
 
@@ -12,6 +16,12 @@ const VERDICT_TEXT = {
   suspicious: () => 'This has scam tactics in it. Do not act on it until you verify it a safe way.',
   safe: (a) => (a.benignContext ? 'This looks like a genuine notice. Still, never share an OTP or PIN.' : 'No scam tactics found. If it still feels wrong, trust that and verify first.'),
 };
+
+function fold(title, kids, { open = false, count = null } = {}) {
+  const d = h('details', { class: 'fold' }, h('summary', {}, title, count != null ? h('span', { class: 'count' }, String(count)) : null), h('div', { class: 'foldbody' }, kids));
+  if (open) d.open = true;
+  return d;
+}
 
 function meter(score) {
   const on = Math.round(score / 5);
@@ -31,18 +41,22 @@ function logLines(a) {
 }
 
 function verdictCard(a) {
-  return h('section', { class: `verdict ${a.level}`, 'aria-labelledby': 'v-label' },
+  const card = h('section', { class: `verdict ${a.level}`, 'aria-labelledby': 'v-label' },
     h('div', { class: 'score', 'aria-hidden': 'true' }, String(a.score), h('small', {}, '/100')),
     h('div', {},
       h('div', { class: 'vlabel', id: 'v-label' }, a.levelLabel),
       h('p', { class: 'vtext' }, VERDICT_TEXT[a.level](a)),
       meter(a.score)));
+  const sc = card.querySelector('.score');
+  card.querySelectorAll('.meter i').forEach((el, i) => el.style.setProperty('--n', i));
+  countUp(sc, a.score);
+  return card;
 }
 
 function chain(a) {
   const seen = new Map(a.stages.map((s) => [s.stage, s]));
   return h('section', { class: 'card', 'aria-label': 'Stages of the con' },
-    h('h2', {}, 'the con, stage by stage'),
+    h('h2', {}, 'how the con works'),
     h('div', { class: 'chain' }, STAGE_ORDER.map((s, i) => {
       const hit = seen.get(s);
       return h('div', { class: `stage${hit ? ' on' : ''}`, 'data-s': s },
@@ -50,26 +64,21 @@ function chain(a) {
         h('div', { class: 'nm' }, STAGES[s].label),
         h('div', { class: 'st' }, hit ? `seen ${hit.count}x` : 'not seen'));
     })),
-    a.family ? h('p', {}, h('b', {}, 'How this scam usually works: '), a.family.how) : null,
-    a.family ? h('p', { class: 'dim' }, h('b', {}, 'What the real thing does: '), a.family.real) : null,
-    a.alsoLooksLike ? h('p', { class: 'dim' }, `It also resembles: ${a.alsoLooksLike.name}.`) : null);
+    a.family ? h('p', {}, h('b', {}, 'Pattern: '), a.family.how) : null,
+    a.family ? h('p', { class: 'dim' }, h('b', {}, 'Real thing: '), a.family.real) : null);
 }
 
 function timeline(a) {
   if (!a.timeline.length) return null;
-  return h('section', { class: 'card', 'aria-label': 'Timeline' },
-    h('h2', {}, 'timeline of the message'),
-    h('ol', { class: 'tl' }, a.timeline.map((t) => h('li', { 'data-s': t.stage },
+  return fold('message, sentence by sentence', h('ol', { class: 'tl' }, a.timeline.map((t) => h('li', { 'data-s': t.stage },
       h('span', { class: 'tag' }, STAGES[t.stage].label),
       h('q', {}, highlight(t.text, t.hits.map((x) => x.snippet))),
-      h('div', { class: 'why' }, t.hits.map((x) => x.label).join(' · '))))));
+      h('div', { class: 'why' }, t.hits.map((x) => x.label).join(' · '))))), { count: a.timeline.length });
 }
 
 function flags(a) {
   if (!a.redFlags.length) return null;
-  return h('section', { class: 'card', 'aria-label': 'Red flags' },
-    h('h2', {}, 'red flags, in plain words'),
-    h('ul', { class: 'flags' }, a.redFlags.map((f) => h('li', {}, h('b', {}, f.label), h('span', {}, f.explain)))));
+  return fold('red flags', h('ul', { class: 'flags' }, a.redFlags.map((f) => h('li', {}, h('b', {}, f.label), h('span', {}, f.explain)))), { count: a.redFlags.length });
 }
 
 function evidence(a) {
@@ -81,9 +90,7 @@ function evidence(a) {
   e.amounts.forEach((n) => rows.push({ type: 'amount', value: `Rs ${n.toLocaleString('en-IN')}`, sev: 'ok', note: 'Amount they asked for or mentioned.' }));
   e.emails.forEach((m) => rows.push({ type: 'email', value: m, sev: 'medium', note: 'Check the domain carefully.' }));
   if (!rows.length) return null;
-  return h('section', { class: 'card', 'aria-label': 'Evidence found' },
-    h('h2', {}, 'evidence found'),
-    h('div', { class: 'tablewrap' }, h('table', {},
+  return fold('evidence found', h('div', { class: 'tablewrap' }, h('table', {},
       h('thead', {}, h('tr', {}, ['type', 'value', 'risk', 'why', ''].map((x) => h('th', { scope: 'col' }, x)))),
       h('tbody', {}, rows.map((r) => {
         const btn = h('button', { class: 'copy', type: 'button', 'aria-label': `Copy ${r.type}` }, 'copy');
@@ -94,7 +101,7 @@ function evidence(a) {
           h('td', {}, h('span', { class: `sev ${r.sev}` }, r.sev === 'ok' ? 'info' : r.sev.toUpperCase())),
           h('td', { class: 'dim' }, r.note),
           h('td', {}, btn));
-      })))));
+      })))), { count: rows.length, open: true });
 }
 
 function docs(a, text) {
@@ -160,12 +167,24 @@ function docs(a, text) {
   const waBtn = h('a', { class: 'btn', href: '#', target: '_blank', rel: 'noopener noreferrer' }, 'send on WhatsApp');
   waBtn.addEventListener('click', () => { waBtn.href = whatsappShare(docEl.dataset.text); });
   const sec = h('section', { class: 'card', 'aria-label': 'Act now' },
-    h('h2', {}, 'act now, in the first hour'),
-    checkEl,
-    h('p', { class: 'notice', style: 'margin:16px 0 8px' }, 'Fill what you know. Anything missing shows as a highlighted blank in the documents. Nothing here leaves your device.'),
-    checks, formEl, tabsEl, docEl, h('div', { class: 'row' }, copyBtn, dlBtn, printBtn, waBtn));
+    h('h2', {}, 'your complaint, ready to send'),
+    h('details', { class: 'fold inner' }, h('summary', {}, 'add your details (optional)'), h('div', { class: 'foldbody' }, checks, formEl)),
+    tabsEl, docEl, h('div', { class: 'row' }, copyBtn, dlBtn, printBtn, waBtn));
   sec.getDoc = () => docEl.dataset.text;
   return sec;
+}
+
+function imgBtn(a) {
+  const b = h('button', { class: 'btn', type: 'button' }, 'save as image');
+  b.addEventListener('click', async () => {
+    const blob = await resultCard(a);
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const link = h('a', { href: url, download: 'unmask-result.png' });
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
+  return b;
 }
 
 function reportCard(a, form, getDoc) {
@@ -179,11 +198,12 @@ function reportCard(a, form, getDoc) {
     return h('div', { class: 'ch' }, h('b', {}, r.name), h('p', { class: 'dim' }, r.why), open);
   });
   return h('section', { class: 'card', 'aria-label': 'Report it' },
-    h('h2', {}, 'report it now'),
+    h('h2', {}, 'what to do now'),
     h('div', { class: 'row', style: 'margin-bottom:14px' }, h('a', { class: 'btn primary', href: HELPLINE.tel }, 'call 1930 (money lost?)'),
-      h('a', { class: 'btn', href: '#help' }, 'full recovery checklist')),
+      h('a', { class: 'btn', href: '#help' }, 'full recovery checklist'),
+      imgBtn(a)),
     h('div', { class: 'chgrid' }, cards),
-    h('p', { class: 'notice' }, 'Opening a site also copies the complaint text from the box below, so you can paste it straight in.'),
+    h('p', { class: 'notice' }, 'Opening a site copies your complaint text.'),
     note);
 }
 
@@ -191,7 +211,7 @@ function aiBox(a, text) {
   const out = h('p', { class: 'dim', role: 'status' });
   const sel = h('select', { id: 'ai-lang', 'aria-label': 'Language for the explanation', style: 'width:auto' },
     [['English', 'English'], ['Hindi', 'हिन्दी'], ['Odia', 'ଓଡ଼ିଆ'], ['Hinglish', 'Hinglish']].map(([v, l]) => h('option', { value: v }, l)));
-  const btn = h('button', { class: 'btn', type: 'button' }, 'explain in simple words (AI)');
+  const btn = h('button', { class: 'btn', type: 'button' }, 'explain in my language (AI)');
   btn.addEventListener('click', async () => {
     btn.disabled = true;
     out.textContent = 'Asking Gemini...';
@@ -212,7 +232,7 @@ function aiBox(a, text) {
   });
   return h('section', { class: 'ai', 'aria-label': 'Optional AI explanation' },
     h('div', { class: 'row' }, btn, sel),
-    h('p', { class: 'notice' }, 'Optional. Pressing this sends the pasted text to Google Gemini to explain it in your language. Without pressing it, nothing leaves your device.'),
+    h('p', { class: 'notice' }, 'Optional. Sends the text to Google Gemini. Otherwise nothing leaves your device.'),
     out);
 }
 
@@ -228,6 +248,10 @@ export function initAnalyze() {
     samples.append(b);
   });
 
+  $('#paste').addEventListener('click', async () => {
+    try { msg.value = await navigator.clipboard.readText(); run(); } catch { msg.focus(); out.replaceChildren(h('div', { class: 'card', role: 'alert' }, 'Your browser blocked clipboard access. Long-press the box and paste instead.')); }
+  });
+
   async function run() {
     const text = msg.value;
     if (typing) typing.skip();
@@ -238,6 +262,9 @@ export function initAnalyze() {
       return;
     }
     const a = analyze(text);
+    emitState('scanning');
+    addHistory(text, a);
+    renderHist();
     const log = h('pre', { class: 'log' });
     const skip = h('button', { class: 'btn small', type: 'button' }, 'skip animation');
     const logCard = h('section', { class: 'card', 'aria-label': 'Analysis log' }, h('h2', {}, 'analysis log'), log, skip);
@@ -246,18 +273,46 @@ export function initAnalyze() {
     skip.addEventListener('click', () => typing.skip());
     await typing.done;
     skip.remove();
+    logCard.remove();
+    emitState(a.level === 'scam' ? 'scam' : a.level === 'suspicious' ? 'suspicious' : 'safe');
     const docsEl = a.level !== 'safe' ? docs(a, text) : null;
-    const result = h('div', {},
-      verdictCard(a), chain(a), timeline(a), flags(a), evidence(a),
+    const e = a.entities;
+    const chips = h('p', { class: 'scanned' }, `scanned ${a.sentences} sentence${a.sentences > 1 ? 's' : ''} \u00b7 ${e.urls.length} link${e.urls.length === 1 ? '' : 's'} \u00b7 ${e.upiIds.length} UPI ID${e.upiIds.length === 1 ? '' : 's'} \u00b7 ${e.phones.length} phone${e.phones.length === 1 ? '' : 's'}`);
+    const result = h('div', { class: 'reveal' }, chips,
+      verdictCard(a), chain(a),
       docsEl ? reportCard(a, {}, () => docsEl.getDoc()) : null,
+      timeline(a), flags(a), evidence(a),
       docsEl,
       a.level !== 'safe' ? aiBox(a, text) : null);
     out.append(result);
     result.querySelector('.verdict').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  const histEl = $('#hist');
+  function renderHist() {
+    clear(histEl);
+    const on = historyEnabled();
+    const cb = h('input', { type: 'checkbox', id: 'hist-on' });
+    cb.checked = on;
+    cb.addEventListener('change', () => { setHistoryEnabled(cb.checked); renderHist(); });
+    const row = h('div', { class: 'row histbar' }, h('label', { for: 'hist-on' }, cb, 'remember recent scans on this device'));
+    if (on) {
+      const items = loadHistory();
+      if (items.length) {
+        const clr = h('button', { class: 'linkbtn', type: 'button' }, 'clear all');
+        clr.addEventListener('click', () => { clearHistory(); renderHist(); });
+        row.append(clr);
+      }
+      histEl.append(row);
+      if (items.length) histEl.append(h('ul', { class: 'histlist' }, items.slice(0, 5).map((i) => h('li', {},
+        h('span', { class: `sev ${i.level === 'scam' ? 'high' : i.level === 'suspicious' ? 'medium' : 'ok'}` }, String(i.score)),
+        h('span', { class: 'dim' }, `${i.family || (i.level === 'safe' ? 'looks safe' : 'scam tactics')} \u00b7 ${i.preview}...`)))));
+    } else histEl.append(row);
+  }
+  renderHist();
+
   $('#run').addEventListener('click', run);
-  $('#clear').addEventListener('click', () => { msg.value = ''; clear(out); msg.focus(); });
+  $('#clear').addEventListener('click', () => { msg.value = ''; clear(out); emitState('idle'); msg.focus(); });
   msg.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run(); });
-  return { run };
+  return { run, load(t) { msg.value = t; run(); } };
 }

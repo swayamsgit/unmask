@@ -9,11 +9,12 @@ Live: https://unmask-shield.pages.dev/
 2. **Fix-it kit**: auto-fills a cybercrime.gov.in complaint, a 1930 helpline call script, a bank dispute letter and a warning to send family. Missing details stay as [brackets].
 3. **UPI trap decoder**: paste a upi:// link, a UPI ID, or upload a QR photo (decoded in the browser). It says in plain words whether entering your PIN sends money out. 12 rule checks.
 4. **Report and recover**: direct links to cybercrime.gov.in, Sanchar Saathi, the NPCI UPI complaint form, the RBI Ombudsman, RBI Sachet and SEBI SCORES, picked to fit the message; tap-to-call 1930; an 11-step recovery checklist (first hour, today, this week). Opening a report site copies the generated complaint text. Every link is checked by a unit test (https, government or regulator hosts only).
-5. **Scam library**: how each scam type works and what the real organisation does, searchable.
-6. **Proof tab**: runs the labelled test sets live in your browser and shows the numbers, including the mistakes.
+5. **Toolbox**: link and domain checker; scan up to 25 messages at once; save a result as an image card.
+6. **Scam library**: how each scam type works and what the real organisation does, searchable.
+7. **Proof tab**: runs the labelled test sets live in your browser and shows the numbers, including the mistakes.
 
 ## Privacy
-Analysis is rule-based and runs on your device. Nothing is stored. The only network call is the optional "explain in simple words (AI)" button, which sends the pasted text to Google Gemini through a Cloudflare Pages Function (`functions/api/explain.js`) and returns an explanation in English, Hindi, Hinglish or other languages.
+Analysis is rule-based and runs on your device. Nothing is stored by default. Optional "remember recent scans" keeps only a score, scam type and a 40-character preview in local storage, with a clear-all button. The only network call is the optional "explain in simple words (AI)" button, which sends the pasted text to Google Gemini through a Cloudflare Pages Function (`functions/api/explain.js`) and returns an explanation in English, Hindi, Hinglish or other languages.
 
 ## Gen AI services used
 - Google Gemini API (gemini flash-lite family, with fallback models) for the optional plain-language explanation only. The API key is a server-side secret, never in the client.
@@ -28,7 +29,7 @@ Analysis is rule-based and runs on your device. Nothing is stored. The only netw
 ## Run, test, deploy
 ```
 npm install
-npm test                       # 60 tests
+npm test                       # 64 tests
 npx serve .                    # or any static server; open index.html
 ```
 Deploy (Cloudflare Pages, free): copy `index.html styles.css _headers src vendor` into `dist/`, then `npx wrangler pages deploy dist --project-name unmask-shield`. Set the secret `GEMINI_API_KEY` on the project to enable the AI button.
@@ -37,6 +38,8 @@ Deploy (Cloudflare Pages, free): copy `index.html styles.css _headers src vendor
 - `src/lexicon.js, extract.js, analyze.js`: tactics, entity extraction, scoring
 - `src/upi.js`: UPI link and QR logic
 - `src/templates.js`: complaint, script, letter, warning
+- `src/toolbox.js, history.js, share.js, ui-tools.js`: link checker, bulk scan, history, image card
+- `sw.js, manifest.webmanifest`: installable offline app
 - `src/resources.js, ui-help.js`: official reporting links, recovery steps, scam library
 - `src/benchmark*.js`: labelled sets and metrics
 - `src/ui-*.js, app.js, dom.js`: terminal-style UI
