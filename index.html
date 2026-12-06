@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unmask: see how the scam works, then act</title>
+<meta name="description" content="Paste a suspicious message. Unmask reconstructs the con step by step, checks the links and UPI IDs, and writes your cybercrime complaint, 1930 call script and bank letter. Runs on your device.">
+<meta name="theme-color" content="#030906">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23030906'/%3E%3Cpath d='M14 18v18a18 18 0 0 0 36 0V18' fill='none' stroke='%2335ff7a' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="scan" aria-hidden="true"></div>
+<div class="app">
+  <header class="bar">
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="title"><span class="brand">unmask</span><span class="dim"> ~ scam forensics</span></div>
+    <div class="local" title="Analysis runs in your browser. Nothing is uploaded unless you press the optional AI button."><span class="led" aria-hidden="true"></span>runs on your device</div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Unmask tools">
+    <button role="tab" id="tab-analyze" aria-controls="panel-analyze" aria-selected="true" data-tab="analyze"><kbd>1</kbd> unmask a message</button>
+    <button role="tab" id="tab-upi" aria-controls="panel-upi" aria-selected="false" tabindex="-1" data-tab="upi"><kbd>2</kbd> UPI trap decoder</button>
+    <button role="tab" id="tab-proof" aria-controls="panel-proof" aria-selected="false" tabindex="-1" data-tab="proof"><kbd>3</kbd> proof</button>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <section id="panel-analyze" role="tabpanel" aria-labelledby="tab-analyze">
+      <div class="hero">
+        <pre class="banner" aria-hidden="true">██╗   ██╗███╗   ██╗███╗   ███╗ █████╗ ███████╗██╗  ██╗
+██║   ██║████╗  ██║████╗ ████║██╔══██╗██╔════╝██║ ██╔╝
+██║   ██║██╔██╗ ██║██╔████╔██║███████║███████╗█████╔╝ 
+██║   ██║██║╚██╗██║██║╚██╔╝██║██╔══██║╚════██║██╔═██╗ 
+╚██████╔╝██║ ╚████║██║ ╚═╝ ██║██║  ██║███████║██║  ██╗
+ ╚═════╝ ╚═╝  ╚═══╝╚═╝     ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝</pre>
+        <h1>Got a message that feels wrong?</h1>
+        <p class="lead">Paste it. Unmask shows how the con works, step by step, checks every link and UPI ID in it, and writes the complaint for you.</p>
+      </div>
+
+      <div class="console">
+        <label for="msg" class="prompt">$ paste the message, chat or call notes</label>
+        <textarea id="msg" rows="7" spellcheck="false" placeholder="Example: Dear customer, your SBI KYC will expire today. Click http://sbi-kyc-update.top to update. Approve the collect request of Rs 4,999..."></textarea>
+        <div class="actions">
+          <button id="run" class="btn primary" type="button">run analysis <kbd>Ctrl+Enter</kbd></button>
+          <button id="clear" class="btn" type="button">clear</button>
+          <span class="dim samples-label" id="samples-label">or try a sample:</span>
+          <span class="samples" role="group" aria-labelledby="samples-label" id="samples"></span>
+        </div>
+      </div>
+      <div id="out" aria-live="polite"></div>
+    </section>
+
+    <section id="panel-upi" role="tabpanel" aria-labelledby="tab-upi" hidden>
+      <div class="hero small">
+        <h1>Is this payment link a trap?</h1>
+        <p class="lead">Paste a <code>upi://</code> link, or upload a photo of the QR code. Unmask tells you in plain words what will happen to your money.</p>
+      </div>
+      <div class="console">
+        <label for="upi-in" class="prompt">$ upi link, QR text or UPI ID</label>
+        <textarea id="upi-in" rows="3" spellcheck="false" placeholder="upi://pay?pa=refund.sbi123@ybl&amp;pn=SBI Refund Dept&amp;am=4999&amp;tn=urgent kyc fee"></textarea>
+        <label for="upi-ctx" class="prompt">$ what were you told? (optional, helps catch "approve to receive" tricks)</label>
+        <textarea id="upi-ctx" rows="2" spellcheck="false" placeholder="Example: The buyer said to scan this and enter my PIN to receive the advance."></textarea>
+        <div class="actions">
+          <button id="upi-run" class="btn primary" type="button">decode <kbd>Ctrl+Enter</kbd></button>
+          <label class="btn file" for="upi-file">scan a QR photo<input id="upi-file" type="file" accept="image/*"></label>
+          <button id="upi-clear" class="btn" type="button">clear</button>
+          <span class="dim samples-label" id="upi-samples-label">samples:</span>
+          <span class="samples" role="group" aria-labelledby="upi-samples-label" id="upi-samples"></span>
+        </div>
+        <p class="dim small-note" id="upi-qr-status" role="status"></p>
+      </div>
+      <div id="upi-out" aria-live="polite"></div>
+    </section>
+
+    <section id="panel-proof" role="tabpanel" aria-labelledby="tab-proof" hidden>
+      <div class="hero small">
+        <h1>Does it actually work?</h1>
+        <p class="lead">Measured, not claimed. The same engine you just used is run live on a labelled set of scam and genuine messages, right here in your browser.</p>
+      </div>
+      <div id="proof-out"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><b>If money has left your account:</b> call <a href="tel:1930">1930</a> now and report at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a>. The first hour matters most.</p>
+    <p class="dim">Unmask gives guidance, not legal advice. It can be wrong, so when in doubt call your bank on the number printed on your card. Your text is analysed on this device and is never stored.</p>
+  </footer>
+</div>
+<script src="vendor/jsQR.js"></script>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+# Unmask
+
+Paste a suspicious message. Unmask shows how the con works, stage by stage, checks every link and UPI ID in it, and writes the complaint for you. Built for the "AI Scam Shield" problem in Promptwars x Sphoorthy.
+
+Live: https://unmask-shield.pages.dev/
+
+## What it does
+1. **Unmask a message**: finds scam tactics (28 of them) across 5 stages (hook, trust, pressure, isolation, the ask), names the scam family (11 families), gives a 0-100 risk score, and shows the evidence sentence by sentence.
+2. **Fix-it kit**: auto-fills a cybercrime.gov.in complaint, a 1930 helpline call script, a bank dispute letter and a warning to send family. Missing details stay as [brackets].
+3. **UPI trap decoder**: paste a upi:// link, a UPI ID, or upload a QR photo (decoded in the browser). It says in plain words whether entering your PIN sends money out. 12 rule checks.
+4. **Proof tab**: runs the labelled test sets live in your browser and shows the numbers, including the mistakes.
+
+## Privacy
+Analysis is rule-based and runs on your device. Nothing is stored. The only network call is the optional "explain in simple words (AI)" button, which sends the pasted text to Google Gemini through a Cloudflare Pages Function (`functions/api/explain.js`) and returns an explanation in English, Hindi, Hinglish or other languages.
+
+## Gen AI services used
+- Google Gemini API (gemini flash-lite family, with fallback models) for the optional plain-language explanation only. The API key is a server-side secret, never in the client.
+- The detection, scoring, UPI decoding and document generation are deterministic rules, so every verdict can be explained and it works offline.
+
+## Honest evaluation
+- Dev set, 60 messages: 100% scams caught, 100% precision, 100% family accuracy. Rules were tuned on this set, so it proves little.
+- Holdout set, 31 messages, written after the rules and never used to tune: 100% scams caught, 94.7% precision, 88.9% family accuracy. One false alarm (an anti-scam advisory) and two wrong family labels are left in and shown in the app.
+- UPI decoder: 12/12 cases.
+- Limits: small hand-written sets based on public RBI and police advisories; it reads text only, not phone calls; link and UPI checks are heuristics.
+
+## Run, test, deploy
+```
+npm install
+npm test                       # 55 tests
+npx serve .                    # or any static server; open index.html
+```
+Deploy (Cloudflare Pages, free): copy `index.html styles.css _headers src vendor` into `dist/`, then `npx wrangler pages deploy dist --project-name unmask-shield`. Set the secret `GEMINI_API_KEY` on the project to enable the AI button.
+
+## Structure
+- `src/lexicon.js, extract.js, analyze.js`: tactics, entity extraction, scoring
+- `src/upi.js`: UPI link and QR logic
+- `src/templates.js`: complaint, script, letter, warning
+- `src/benchmark*.js`: labelled sets and metrics
+- `src/ui-*.js, app.js, dom.js`: terminal-style UI
+- `functions/api/explain.js`: optional Gemini explainer
+- `tests/`: node:test suites
+
+MIT licensed. Unmask gives guidance, not legal advice. If money has left your account, call 1930 and report at cybercrime.gov.in.

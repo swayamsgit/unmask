@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+shot.mjs
+*.log
+ai.mjs
+dist
+dist_tmp
+e2e.mjs
+.wrangler
