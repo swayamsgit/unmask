@@ -3,6 +3,7 @@ import { analyze, LEVEL_LABEL } from './analyze.js';
 import { STAGES } from './lexicon.js';
 import { buildComplaint, buildCallScript, buildBankLetter, buildChecklist, buildFamilyWarning } from './templates.js';
 import { SAMPLES } from './samples.js';
+import { routesFor, HELPLINE, whatsappShare } from './resources.js';
 
 const STAGE_ORDER = ['hook', 'trust', 'pressure', 'isolation', 'ask'];
 
@@ -156,11 +157,34 @@ function docs(a, text) {
   const printBtn = h('button', { class: 'btn', type: 'button' }, 'print or save PDF');
   printBtn.addEventListener('click', () => window.print());
 
-  return h('section', { class: 'card', 'aria-label': 'Act now' },
+  const waBtn = h('a', { class: 'btn', href: '#', target: '_blank', rel: 'noopener noreferrer' }, 'send on WhatsApp');
+  waBtn.addEventListener('click', () => { waBtn.href = whatsappShare(docEl.dataset.text); });
+  const sec = h('section', { class: 'card', 'aria-label': 'Act now' },
     h('h2', {}, 'act now, in the first hour'),
     checkEl,
     h('p', { class: 'notice', style: 'margin:16px 0 8px' }, 'Fill what you know. Anything missing shows as a highlighted blank in the documents. Nothing here leaves your device.'),
-    checks, formEl, tabsEl, docEl, h('div', { class: 'row' }, copyBtn, dlBtn, printBtn));
+    checks, formEl, tabsEl, docEl, h('div', { class: 'row' }, copyBtn, dlBtn, printBtn, waBtn));
+  sec.getDoc = () => docEl.dataset.text;
+  return sec;
+}
+
+function reportCard(a, form, getDoc) {
+  const routes = routesFor(a, form);
+  const note = h('p', { class: 'dim small-note', role: 'status' });
+  const cards = routes.map((r) => {
+    const open = h('a', { class: 'btn small', href: r.url, target: '_blank', rel: 'noopener noreferrer' }, 'open site \u2197');
+    open.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(getDoc()); note.textContent = 'Complaint text copied. Paste it into the form that just opened.'; } catch { note.textContent = ''; }
+    });
+    return h('div', { class: 'ch' }, h('b', {}, r.name), h('p', { class: 'dim' }, r.why), open);
+  });
+  return h('section', { class: 'card', 'aria-label': 'Report it' },
+    h('h2', {}, 'report it now'),
+    h('div', { class: 'row', style: 'margin-bottom:14px' }, h('a', { class: 'btn primary', href: HELPLINE.tel }, 'call 1930 (money lost?)'),
+      h('a', { class: 'btn', href: '#help' }, 'full recovery checklist')),
+    h('div', { class: 'chgrid' }, cards),
+    h('p', { class: 'notice' }, 'Opening a site also copies the complaint text from the box below, so you can paste it straight in.'),
+    note);
 }
 
 function aiBox(a, text) {
@@ -222,9 +246,11 @@ export function initAnalyze() {
     skip.addEventListener('click', () => typing.skip());
     await typing.done;
     skip.remove();
+    const docsEl = a.level !== 'safe' ? docs(a, text) : null;
     const result = h('div', {},
       verdictCard(a), chain(a), timeline(a), flags(a), evidence(a),
-      a.level !== 'safe' ? docs(a, text) : null,
+      docsEl ? reportCard(a, {}, () => docsEl.getDoc()) : null,
+      docsEl,
       a.level !== 'safe' ? aiBox(a, text) : null);
     out.append(result);
     result.querySelector('.verdict').scrollIntoView({ behavior: 'smooth', block: 'start' });

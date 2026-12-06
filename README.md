@@ -8,7 +8,9 @@ Live: https://unmask-shield.pages.dev/
 1. **Unmask a message**: finds scam tactics (28 of them) across 5 stages (hook, trust, pressure, isolation, the ask), names the scam family (11 families), gives a 0-100 risk score, and shows the evidence sentence by sentence.
 2. **Fix-it kit**: auto-fills a cybercrime.gov.in complaint, a 1930 helpline call script, a bank dispute letter and a warning to send family. Missing details stay as [brackets].
 3. **UPI trap decoder**: paste a upi:// link, a UPI ID, or upload a QR photo (decoded in the browser). It says in plain words whether entering your PIN sends money out. 12 rule checks.
-4. **Proof tab**: runs the labelled test sets live in your browser and shows the numbers, including the mistakes.
+4. **Report and recover**: direct links to cybercrime.gov.in, Sanchar Saathi, the NPCI UPI complaint form, the RBI Ombudsman, RBI Sachet and SEBI SCORES, picked to fit the message; tap-to-call 1930; an 11-step recovery checklist (first hour, today, this week). Opening a report site copies the generated complaint text. Every link is checked by a unit test (https, government or regulator hosts only).
+5. **Scam library**: how each scam type works and what the real organisation does, searchable.
+6. **Proof tab**: runs the labelled test sets live in your browser and shows the numbers, including the mistakes.
 
 ## Privacy
 Analysis is rule-based and runs on your device. Nothing is stored. The only network call is the optional "explain in simple words (AI)" button, which sends the pasted text to Google Gemini through a Cloudflare Pages Function (`functions/api/explain.js`) and returns an explanation in English, Hindi, Hinglish or other languages.
@@ -26,7 +28,7 @@ Analysis is rule-based and runs on your device. Nothing is stored. The only netw
 ## Run, test, deploy
 ```
 npm install
-npm test                       # 55 tests
+npm test                       # 60 tests
 npx serve .                    # or any static server; open index.html
 ```
 Deploy (Cloudflare Pages, free): copy `index.html styles.css _headers src vendor` into `dist/`, then `npx wrangler pages deploy dist --project-name unmask-shield`. Set the secret `GEMINI_API_KEY` on the project to enable the AI button.
@@ -35,6 +37,7 @@ Deploy (Cloudflare Pages, free): copy `index.html styles.css _headers src vendor
 - `src/lexicon.js, extract.js, analyze.js`: tactics, entity extraction, scoring
 - `src/upi.js`: UPI link and QR logic
 - `src/templates.js`: complaint, script, letter, warning
+- `src/resources.js, ui-help.js`: official reporting links, recovery steps, scam library
 - `src/benchmark*.js`: labelled sets and metrics
 - `src/ui-*.js, app.js, dom.js`: terminal-style UI
 - `functions/api/explain.js`: optional Gemini explainer

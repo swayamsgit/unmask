@@ -23,6 +23,8 @@
     <button role="tab" id="tab-analyze" aria-controls="panel-analyze" aria-selected="true" data-tab="analyze"><kbd>1</kbd> unmask a message</button>
     <button role="tab" id="tab-upi" aria-controls="panel-upi" aria-selected="false" tabindex="-1" data-tab="upi"><kbd>2</kbd> UPI trap decoder</button>
     <button role="tab" id="tab-proof" aria-controls="panel-proof" aria-selected="false" tabindex="-1" data-tab="proof"><kbd>3</kbd> proof</button>
+    <button role="tab" id="tab-help" aria-controls="panel-help" aria-selected="false" tabindex="-1" data-tab="help"><kbd>4</kbd> report &amp; recover</button>
+    <button role="tab" id="tab-lib" aria-controls="panel-lib" aria-selected="false" tabindex="-1" data-tab="lib"><kbd>5</kbd> scam library</button>
   </nav>
 
   <main id="main" tabindex="-1">
@@ -36,6 +38,7 @@
  ╚═════╝ ╚═╝  ╚═══╝╚═╝     ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝</pre>
         <h1>Got a message that feels wrong?</h1>
         <p class="lead">Paste it. Unmask shows how the con works, step by step, checks every link and UPI ID in it, and writes the complaint for you.</p>
+        <ul class="kpis" aria-label="What Unmask checks"><li><b>28</b> scam tactics</li><li><b>11</b> scam types</li><li><b>12</b> UPI checks</li><li><b>0</b> messages stored</li></ul>
       </div>
 
       <div class="console">
@@ -80,10 +83,27 @@
       </div>
       <div id="proof-out"></div>
     </section>
+
+    <section id="panel-help" role="tabpanel" aria-labelledby="tab-help" hidden>
+      <div class="hero small">
+        <h1>Report it and get help</h1>
+        <p class="lead">Direct links to the official places to report, a step-by-step recovery checklist, and the helpline. All links go to government or regulator sites.</p>
+      </div>
+      <div id="help-out"></div>
+    </section>
+
+    <section id="panel-lib" role="tabpanel" aria-labelledby="tab-lib" hidden>
+      <div class="hero small">
+        <h1>Scam library</h1>
+        <p class="lead">The common cons in India, how each one works, and what the real organisation would do instead.</p>
+      </div>
+      <div class="console"><label for="lib-q" class="prompt">$ filter</label><input id="lib-q" type="text" autocomplete="off" placeholder="bank, job, police, parcel..."></div>
+      <div id="lib-out" style="margin-top:22px"></div>
+    </section>
   </main>
 
   <footer class="foot">
-    <p><b>If money has left your account:</b> call <a href="tel:1930">1930</a> now and report at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a>. The first hour matters most.</p>
+    <p><b>If money has left your account:</b> call <a href="tel:1930">1930</a> now and report at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a>. The first hour matters most. <a href="#help">Full recovery steps</a>.</p>
     <p class="dim">Unmask gives guidance, not legal advice. It can be wrong, so when in doubt call your bank on the number printed on your card. Your text is analysed on this device and is never stored.</p>
   </footer>
 </div>

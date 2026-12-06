@@ -166,3 +166,36 @@ th{color:var(--dim);font-weight:600;font-size:13px;letter-spacing:1px;text-trans
   .doc{max-height:60vh;font-size:1rem}
   .foot{padding:0 3vw 24px}
 }
+
+/* v2: help, library, report cards, polish */
+[hidden]{display:none!important}
+.kpis{list-style:none;display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:16px 0 0}
+.kpis li{border:1px solid var(--line2);background:var(--panel);border-radius:20px;padding:4px 14px;color:var(--dim);font-size:14px}
+.kpis b{color:var(--green);font-size:1.1em}
+.btn.big{font-size:1.1rem;padding:14px 22px}
+a.btn{text-decoration:none}
+.sos{border-color:var(--red);background:linear-gradient(135deg,rgba(255,92,122,.10),var(--panel));box-shadow:0 0 28px rgba(255,92,122,.12)}
+.sos h2{color:var(--red)}
+.when{margin:20px 0 8px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);font-weight:700}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#04100a}
+.steps li.urgent{border-color:var(--red)}
+.steps label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;flex:1;min-width:240px}
+.steps input[type=checkbox]:checked + span{opacity:.5;text-decoration:line-through}
+.chgrid,.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ch{border:1px solid var(--line);border-radius:8px;padding:14px;background:#04100a;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.ch p{margin:0;flex:1}
+.libgrid .card{margin:0}.libgrid h2{color:var(--green);text-transform:none;letter-spacing:0;font-size:1.05rem}
+.rules{margin:0;padding-left:22px;display:grid;gap:8px}
+.bar2{height:6px;background:#0a2a18;border-radius:4px;overflow:hidden;margin:6px 0 10px}.bar2 i{display:block;height:100%;background:var(--green)}
+.card{transition:border-color .2s}.card:hover{border-color:var(--green)}
+.btn{transition:transform .08s,box-shadow .15s}.btn:hover{box-shadow:0 0 12px rgba(53,255,122,.35)}.btn:active{transform:translateY(1px)}
+@media (min-width:1000px){
+  .hero{display:grid}
+  .chgrid{grid-template-columns:repeat(3,1fr)}
+  .libgrid{grid-template-columns:repeat(3,1fr)}
+  .steps li{padding:12px 16px}
+  .tabs button{font-size:1rem;padding:16px 1.5vw 16px 20px}
+}
+@media (max-width:760px){.chgrid,.libgrid{grid-template-columns:1fr}.tabs button{padding:12px 12px}}
+@media print{.chgrid,.sos,.kpis{display:none!important}}

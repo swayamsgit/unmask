@@ -7,3 +7,4 @@ dist
 dist_tmp
 e2e.mjs
 .wrangler
+check-links.mjs
