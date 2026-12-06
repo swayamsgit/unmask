@@ -7,6 +7,8 @@ import { routesFor, HELPLINE, whatsappShare } from './resources.js';
 import { resultCard } from './share.js';
 import { emitState } from './mascot.js';
 import { countUp } from './fx.js';
+import { resultExtras } from './ui-extras.js';
+import { saveForm, loadForm } from './extras.js';
 import { historyEnabled, setHistoryEnabled, loadHistory, addHistory, clearHistory } from './history.js';
 
 const STAGE_ORDER = ['hook', 'trust', 'pressure', 'isolation', 'ask'];
@@ -115,10 +117,12 @@ function docs(a, text) {
     ['amount', 'Amount lost (Rs)', 'text'], ['utr', 'UTR or transaction ID', 'text'],
   ];
   const inputs = {};
+  const saved = historyEnabled() ? loadForm() : {};
   fields.forEach(([k, label, type]) => {
     const input = h('input', { type, id: `f-${k}`, autocomplete: 'off' });
     inputs[k] = input;
-    input.addEventListener('input', () => { state.form[k] = input.value; render(); });
+    if (saved[k]) { input.value = saved[k]; state.form[k] = saved[k]; }
+    input.addEventListener('input', () => { state.form[k] = input.value; if (historyEnabled()) saveForm(Object.fromEntries(fields.map(([f]) => [f, state.form[f] || '']))); render(); });
     formEl.append(h('div', {}, h('label', { for: `f-${k}` }, label), input));
   });
   const checks = h('div', { class: 'checks', role: 'group', 'aria-label': 'What happened' });
@@ -282,6 +286,7 @@ export function initAnalyze() {
       verdictCard(a), chain(a),
       docsEl ? reportCard(a, {}, () => docsEl.getDoc()) : null,
       timeline(a), flags(a), evidence(a),
+      ...resultExtras(a, text),
       docsEl,
       a.level !== 'safe' ? aiBox(a, text) : null);
     out.append(result);

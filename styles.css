@@ -418,3 +418,46 @@ main{background:none}
 .fig[data-state=safe]{filter:drop-shadow(0 0 14px rgba(53,255,122,.6))}
 .fig[data-state=safe] .sil{stroke-opacity:.95}
 .fig[data-state=scam] .sclera{transform:none}
+/* v7: extra tools and polish */
+#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:200;display:grid;gap:8px;pointer-events:none}
+.toast{background:var(--panel2);border:1px solid var(--brand);color:var(--fg);padding:8px 16px;border-radius:20px;font-size:14px;box-shadow:0 0 18px rgba(53,255,122,.25);animation:rise2 .25s ease both}
+.why-list,.plain{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.why-list li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.why-list b{color:var(--brand)}
+.plain li{padding-left:18px;position:relative}.plain li::before{content:">";position:absolute;left:0;color:var(--brand)}
+.redacted{background:#03040c;border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:13px;max-height:180px;overflow:auto}
+.tipcard p{margin:0;font-size:1.05em}
+.quizbox{margin-top:12px}.qtext{margin:8px 0 14px;padding:12px 14px;border-left:3px solid var(--brand);background:var(--panel2);white-space:pre-wrap;word-break:break-word}
+.quizfb{margin-top:12px}.okc{color:var(--brand)}.badc{color:var(--red)}
+.gloss{display:grid;gap:4px;margin:0}.gloss dt{color:var(--brand);margin-top:8px}.gloss dd{margin:0;color:var(--dim)}
+.wallet{border:2px dashed var(--brand);border-radius:10px;padding:14px 18px;max-width:460px}.wallet ol{margin:8px 0;padding-left:20px}.wallet p{margin:6px 0 0;color:var(--brand)}
+.callchecks{display:grid;gap:8px}.callchecks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.callout{margin-top:12px}
+.setrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.badge{border:1px solid var(--line2);border-radius:12px;padding:0 10px;font-size:13px}.badge.on{color:var(--brand);border-color:var(--brand)}.badge.off{color:var(--amber);border-color:var(--amber)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.file input{position:absolute;opacity:0;width:1px;height:1px}.btn.file{position:relative;display:inline-block;cursor:pointer}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--brand);border-radius:10px;max-width:min(560px,92vw);width:100%;font-family:var(--mono)}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+#pal-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:4px}
+.palitem{width:100%;text-align:left;background:transparent;border:1px solid transparent;color:var(--fg);font:inherit;padding:8px 10px;border-radius:6px;cursor:pointer}
+.palitem:hover,.palitem:focus-visible{border-color:var(--brand);color:var(--brand)}
+html.big{font-size:19px}html.big body{font-size:1.1rem;line-height:1.75}html.big .btn{padding:12px 18px}html.big .chip{font-size:1.05rem}
+/* polish */
+.btn,.chip,.tabs button,.fold>summary{transition:border-color .15s,box-shadow .15s,transform .1s,color .15s,background .15s}
+.btn:active,.chip:active{transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+section[role=tabpanel]:not([hidden]){animation:rise2 .3s ease both}
+.fold>summary:hover{color:var(--brand)}
+.fold[open]>.foldbody{animation:rise2 .25s ease both}
+#printroot{display:none}
+@media print{
+  body[data-print] .app,body[data-print] dialog,body[data-print] #toasts{display:none!important}
+  body[data-print] #printroot{display:block;color:#000;background:#fff;padding:16px;font-family:var(--mono)}
+  body[data-print] #printroot pre{white-space:pre-wrap;color:#000;font-size:13px}
+  body[data-print] #printroot .wallet{border:2px dashed #000;color:#000}body[data-print] #printroot .wallet p{color:#000}
+}
+@media (prefers-reduced-motion:reduce){section[role=tabpanel],.fold[open]>.foldbody,.toast{animation:none!important}.btn,.chip{transition:none}}
+input[type=checkbox]{accent-color:var(--brand)}
+.setrow .btn{margin-left:auto}
+@media (max-width:760px){.hero .lead{padding-right:96px}}

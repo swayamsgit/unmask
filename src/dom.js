@@ -47,6 +47,14 @@ export function highlight(text, snippets) {
   return out;
 }
 
+export function toast(msg) {
+  let box = document.getElementById('toasts');
+  if (!box) { box = h('div', { id: 'toasts', role: 'status', 'aria-live': 'polite' }); document.body.append(box); }
+  const t = h('div', { class: 'toast' }, msg);
+  box.append(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
 export async function copyText(text, btn) {
   try {
     await navigator.clipboard.writeText(text);
@@ -63,6 +71,7 @@ export async function copyText(text, btn) {
     btn.textContent = 'copied';
     setTimeout(() => { btn.textContent = old; }, 1400);
   }
+  toast('Copied');
 }
 
 export function download(filename, text) {

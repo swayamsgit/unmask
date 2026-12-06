@@ -44,7 +44,7 @@ function render(r, out) {
   out.querySelector('.verdict').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-async function decodeQrImage(file) {
+export async function decodeQrImage(file) {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
   const w = Math.max(1, Math.round(bmp.width * scale));

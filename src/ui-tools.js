@@ -1,4 +1,6 @@
 import { h, $, clear } from './dom.js';
+import { decodeQrImage } from './ui-upi.js';
+import { similarGroups } from './extras.js';
 import { bulkScan, summarize, linkVerdict, phoneVerdict, MAX_BULK } from './toolbox.js';
 
 const SAMPLE_BULK = `Dear customer, your SBI KYC will expire today. Click http://sbi-kyc-update.top/login to update or your account will be blocked.
@@ -6,6 +8,12 @@ const SAMPLE_BULK = `Dear customer, your SBI KYC will expire today. Click http:/
 Your OTP for HDFC Bank transaction is 482913. Do not share it with anyone.
 
 Congratulations! You won Rs 25 lakh in KBC lottery. Pay Rs 4,500 processing fee to claim your prize on WhatsApp 98765 43210.`;
+
+function groupsNote(rows) {
+  const g = similarGroups(rows.map((r) => r.text));
+  if (!g.length) return null;
+  return h('p', { class: 'notice' }, `Similar messages, likely the same sender: ${g.map((x) => '#' + x.map((i) => rows[i].n).join(', #')).join(' | ')}`);
+}
 
 export function initTools() {
   const linkIn = $('#link-in');
@@ -38,6 +46,26 @@ export function initTools() {
   $('#phone-run').addEventListener('click', runPhone);
   phoneIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runPhone(); } });
 
+  const qrOut = $('#qr-out');
+  $('#qr-file').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; clear(qrOut); if (!f) return;
+    qrOut.append(h('p', { class: 'dim' }, 'Reading the QR code...'));
+    let raw = null;
+    try { raw = await decodeQrImage(f); } catch { raw = null; }
+    clear(qrOut);
+    if (!raw) { qrOut.append(h('p', { class: 'dim', role: 'alert' }, 'No QR code found. Try a sharper, closer photo.')); return; }
+    if (/^upi:/i.test(raw) || /^[\w.-]+@[\w-]+$/.test(raw)) {
+      const go = h('button', { class: 'btn primary', type: 'button' }, 'decode in the UPI tab');
+      go.addEventListener('click', () => document.dispatchEvent(new CustomEvent('unmask:upi', { detail: raw })));
+      qrOut.append(h('p', {}, 'This QR holds a payment request.'), go); return;
+    }
+    const v = linkVerdict(raw);
+    qrOut.append(h('p', { class: 'dim', style: 'word-break:break-all' }, raw.slice(0, 200)));
+    if (v && v.level !== 'invalid') {
+      qrOut.append(h('div', { class: `miniverdict ${v.level === 'scam' ? 'stop' : v.level === 'safe' ? 'safe' : 'careful'} reveal` }, h('div', { class: 'mv-h' }, v.headline), h('ul', { class: 'mv-r' }, v.reasons.map((r) => h('li', {}, r)))));
+    } else qrOut.append(h('p', { class: 'dim' }, 'The QR holds text, not a web link.'));
+  });
+
   const bulkIn = $('#bulk-in');
   const bulkOut = $('#bulk-out');
   function runBulk() {
@@ -47,6 +75,7 @@ export function initTools() {
     const s = summarize(rows);
     bulkOut.append(h('div', { class: 'reveal' },
       h('p', { class: 'scanned' }, `${rows.length} message${rows.length > 1 ? 's' : ''} \u00b7 ${s.scam} scam \u00b7 ${s.suspicious} suspicious \u00b7 ${s.safe} look safe${rows.length === MAX_BULK ? ` (first ${MAX_BULK} only)` : ''}`),
+      groupsNote(rows),
       h('div', { class: 'tablewrap' }, h('table', {},
         h('thead', {}, h('tr', {}, ['#', 'verdict', 'score', 'type', 'message', ''].map((x) => h('th', { scope: 'col' }, x)))),
         h('tbody', {}, rows.map((r) => {

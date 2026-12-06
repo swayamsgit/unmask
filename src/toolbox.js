@@ -1,5 +1,6 @@
 import { analyze } from './analyze.js';
 import { checkUrl } from './extract.js';
+import { lookalike } from './extras.js';
 
 export const MAX_BULK = 25;
 
@@ -31,9 +32,12 @@ export function linkVerdict(raw) {
   if (!input) return null;
   const r = checkUrl(input);
   if (!r) return { level: 'invalid', host: '', risk: 0, reasons: ['That does not look like a web address.'], headline: 'Not a link' };
-  const level = r.official ? 'safe' : r.risk >= 50 ? 'scam' : r.risk >= 20 ? 'suspicious' : 'unknown';
+  const look = r.official ? null : lookalike(r.host);
+  const reasons = look ? [`"${look.word}" looks like "${look.brand}". The real site is ${look.domain}.`, ...r.reasons] : r.reasons;
+  const risk = look ? Math.max(r.risk, 55) : r.risk;
+  const level = r.official ? 'safe' : risk >= 50 ? 'scam' : risk >= 20 ? 'suspicious' : 'unknown';
   const headline = { safe: 'Official domain', scam: 'Likely a trap', suspicious: 'Be careful', unknown: 'Unknown site' }[level];
-  return { level, host: r.host, risk: r.risk, reasons: r.reasons, headline };
+  return { level, host: r.host, risk, reasons, headline, lookalike: look };
 }
 
 const FOREIGN = { 92: 'Pakistan', 84: 'Vietnam', 62: 'Indonesia', 63: 'the Philippines', 60: 'Malaysia', 95: 'Myanmar', 855: 'Cambodia', 856: 'Laos', 234: 'Nigeria', 44: 'the UK', 1: 'the US or Canada', 86: 'China', 66: 'Thailand', 971: 'the UAE' };

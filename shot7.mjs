@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core';
+const B='http://localhost:8773/'; const S='/downloads/autopsy/shots/'; const w=ms=>new Promise(r=>setTimeout(r,ms));
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const pg=await b.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(String(e)));
+await pg.setViewport({width:1440,height:900}); await pg.goto(B,{waitUntil:'networkidle0'});
+await pg.click('#hist-on'); await pg.evaluate(()=>document.querySelector('details.samplefold').open=true); await pg.click('#samples .chip'); await pg.waitForSelector('.verdict'); await w(2000);
+await pg.evaluate(()=>document.querySelectorAll('#out details').forEach(d=>d.open=true)); await pg.type('#f-name','Asha Rao'); 
+await pg.reload({waitUntil:'networkidle0'}); await pg.evaluate(()=>document.querySelector('details.samplefold').open=true); await pg.click('#samples .chip'); await pg.waitForSelector('.verdict'); await w(2000);
+console.log('autosave name:', await pg.$eval('#f-name',e=>e.value));
+await pg.click('#show-settings'); await w(200); console.log('trends:', await pg.$eval('#settings-body',e=>e.innerText.split('\n').filter(l=>/saved/.test(l))[0])); await pg.keyboard.press('Escape');
+await pg.click('#tab-tools'); await pg.click('#bulk-sample'); await pg.$eval('#bulk-in',e=>{e.value+='\n\nDear customer, your SBI KYC will expire tonight. Click http://sbi-kyc-now.top/login to update or your account will be blocked.'}); await pg.click('#bulk-run'); await w(400);
+console.log('group:', await pg.$eval('#bulk-out',e=>(e.innerText.match(/Similar[^\n]*/)||['none'])[0]));
+await pg.evaluate(()=>document.querySelector('#bulk-out').scrollIntoView()); await pg.screenshot({path:S+'x-bulk.png'});
+await pg.evaluate(()=>{document.documentElement.classList.add('big')}); await pg.click('#tab-analyze'); await w(300); await pg.screenshot({path:S+'x-big.png'});
+const m=await b.newPage(); await m.setViewport({width:390,height:844,isMobile:true,deviceScaleFactor:2}); await m.goto(B+'#tools',{waitUntil:'networkidle0'}); await w(500); await m.screenshot({path:S+'x-mobile-tools.png',fullPage:false});
+console.log('errs',errs,'hscroll',await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); await b.close();

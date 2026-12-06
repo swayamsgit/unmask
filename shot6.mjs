@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+const B=process.argv[2]; const S='/downloads/autopsy/shots/'; const w=ms=>new Promise(r=>setTimeout(r,ms));
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+const pg=await b.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(String(e))); pg.on('console',m=>{if(m.type()==='error'&&!/501|404/.test(m.text()))errs.push(m.text())});
+await pg.setViewport({width:1440,height:900}); await pg.goto(B,{waitUntil:'networkidle0'}); await w(500);
+await pg.evaluate(()=>document.querySelector('details.samplefold').open=true);
+await pg.click('#samples .chip'); await pg.waitForSelector('.verdict'); await w(2200);
+await pg.evaluate(()=>document.querySelectorAll('#out details.fold').forEach(d=>{if(/why this|reply|share/.test(d.textContent.slice(0,40)))d.open=true}));
+await pg.evaluate(()=>[...document.querySelectorAll('#out summary')].find(s=>/why this/.test(s.textContent)).scrollIntoView({block:'start'})); await w(400); await pg.screenshot({path:S+'x-extras.png'});
+await pg.click('#tab-lib'); await pg.evaluate(()=>document.querySelectorAll('#lib-extra details')[0].open=true); await pg.click('#lib-extra details button'); await w(200); await pg.$$eval('.quizbox .row button',b=>b[0].click()); await w(300); await pg.screenshot({path:S+'x-lib.png'});
+await pg.click('#tab-tools'); await pg.type('#link-in','sbl-kyc-update.top'); await pg.click('#link-run'); await pg.click('#call-otp'); await pg.click('#call-app'); await w(300); await pg.screenshot({path:S+'x-tools.png'});
+await pg.click('#show-settings'); await w(300); await pg.screenshot({path:S+'x-settings.png'}); await pg.keyboard.press('Escape');
+await pg.keyboard.down('Control'); await pg.keyboard.press('k'); await pg.keyboard.up('Control'); await w(300); await pg.type('#pal-in','call'); await w(200); await pg.screenshot({path:S+'x-palette.png'});
+console.log('link:',await pg.$eval('#link-out',e=>e.innerText.slice(0,120).replace(/\n/g,' ')),'errs',errs); await b.close();

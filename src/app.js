@@ -5,6 +5,7 @@ import { initProof } from './ui-proof.js';
 import { initHelp, initLibrary } from './ui-help.js';
 import { initTools } from './ui-tools.js';
 import { initMascots } from './mascot.js';
+import { initLibraryExtras, initHelpExtras, initCallCheck, initSettings, initPalette } from './ui-extras.js';
 import { initFx } from './fx.js';
 
 const tabs = [...document.querySelectorAll('[role=tab]')];
@@ -18,6 +19,9 @@ const proofUi = initProof();
 initHelp();
 initLibrary();
 initTools();
+initLibraryExtras();
+initHelpExtras();
+initCallCheck();
 
 function select(name, focus = false) {
   for (const t of tabs) {
@@ -54,6 +58,9 @@ window.addEventListener('hashchange', () => {
   if (Object.keys(panels).includes(n)) select(n);
 });
 
+initSettings();
+initPalette((n) => select(n));
+document.addEventListener('unmask:upi', (e) => { select('upi'); const i = $('#upi-in'); i.value = e.detail; $('#upi-run').click(); });
 document.addEventListener('unmask:open', (e) => { select('analyze'); analyzeUi.load(e.detail); });
 const keys = $('#keys');
 $('#show-keys').addEventListener('click', () => keys.showModal && keys.showModal());
